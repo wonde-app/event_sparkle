@@ -1,4 +1,5 @@
 # event_sparkle
+<<<<<<< HEAD
 
 Flutter event discovery and ticket booking app (Firebase + Riverpod + GoRouter).
 
@@ -38,3 +39,6 @@ flutter analyze
 - **Android** initializes Firebase from `google-services.json` (not `.env`).
 - **Web/desktop** use `.env` via `flutter_dotenv`.
 - Replace placeholder `google-services.json` before production use.
+=======
+Event management Flutter app
+>>>>>>> f9021605c58f0cfbb68ea22963e142989180bbaa
