@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "419655355982",
+    "project_id": "event-sparkle7fde4",
+    "storage_bucket": "event-sparkle7fde4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:419655355982:android:49c242b182e92955873d1f",
+        "android_client_info": {
+          "package_name": "com.example.event_sparkle"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "419655355982-i42qqc5292ojc2r3us5v0791bjbge5qr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDKagvzh8nZlbiwDtPB0lfodvyMT_fnpxI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "419655355982-i42qqc5292ojc2r3us5v0791bjbge5qr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

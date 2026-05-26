@@ -1,0 +1,82 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users: only owner can read/write their profile; role/isVerified immutable from client.
+    match /users/{userId} {
+      allow create: if request.auth != null && request.auth.uid == userId &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.keys().hasAll(['uid','fullName','email','role','createdAt','updatedAt']) &&
+        request.resource.data.role in ['user','organizer'];
+
+      allow read: if request.auth != null && (request.auth.uid == userId || request.auth.token.admin == true);
+
+      allow update: if request.auth != null && request.auth.uid == userId &&
+        // clients cannot change role or verification flag
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.isVerified == resource.data.isVerified;
+
+      allow delete: if request.auth.token.admin == true;
+    }
+
+    // Events: public read; only organizer (creator) or admin may write.
+    match /events/{eventId} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.organizerId == request.auth.uid;
+      allow update: if request.auth != null && (resource.data.organizerId == request.auth.uid || request.auth.token.admin == true);
+      allow delete: if request.auth.token.admin == true;
+    }
+
+    // Bookings: users create/read their bookings; organizers/admin can read bookings for their events.
+    match /bookings/{bookingId} {
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null && (
+        resource.data.userId == request.auth.uid ||
+        // organizer of the event (checked via event doc)
+        get(/databases/$(database)/documents/events/$(resource.data.eventId)).data.organizerId == request.auth.uid ||
+        request.auth.token.admin == true
+      );
+      // Prevent changing qrToken or userId on update
+      allow update: if request.auth != null && request.auth.uid == resource.data.userId &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.qrToken == resource.data.qrToken;
+      allow delete: if request.auth.token.admin == true;
+    }
+
+    // Notifications: only admin/backend should create; users can read their notifications and only change `read` field.
+    match /notifications/{notificationId} {
+      allow create: if request.auth.token.admin == true;
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow update: if request.auth != null && resource.data.userId == request.auth.uid &&
+        request.resource.data.keys().hasOnly(['read']) && request.resource.data.read is bool;
+      allow delete: if request.auth.token.admin == true;
+    }
+
+    // Reviews: users can create and update their own reviews; admin can delete.
+    match /reviews/{reviewId} {
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow read: if true;
+      allow update: if request.auth != null && resource.data.userId == request.auth.uid &&
+        request.resource.data.userId == resource.data.userId && request.resource.data.eventId == resource.data.eventId;
+      allow delete: if request.auth.token.admin == true;
+    }
+
+    // Reports: authenticated users can create; only admin can read/manage.
+    match /reports/{reportId} {
+      allow create: if request.auth != null && request.resource.data.reporterId == request.auth.uid;
+      allow read, update, delete: if request.auth.token.admin == true;
+    }
+
+    // Favorites: user-scoped
+    match /favorites/{favoriteId} {
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow read, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+
+    // Categories: public read; admin manages categories
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if request.auth.token.admin == true;
+    }
+  }
+}
